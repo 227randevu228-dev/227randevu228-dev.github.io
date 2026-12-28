@@ -4,14 +4,14 @@ const TO="https://exedra-gravity.pages.dev/",KEYS=["eg-projects", "eg-state", "e
 (async()=>{
  let d={};try{for(const k of KEYS){const v=localStorage.getItem(k);if(v)d[k]=v}}catch{}
  const direct=TO+location.hash;document.getElementById('a').href=direct;
- let done=false;try{done=localStorage.getItem('moved-exedra')==='1'}catch{}
- if(!Object.keys(d).length||(done&&!again))return location.replace(direct);
+ // отметку «уже перенесено» ставит новый адрес после записи: оборванный перенос повторится сам
+ if(!Object.keys(d).length)return location.replace(direct);
  let b=new TextEncoder().encode(JSON.stringify(d)),m='r';
  if(window.CompressionStream)try{b=new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer());m='z'}catch{}
+ if(again)m=m.toUpperCase();
  let s='';for(let i=0;i<b.length;i+=8192)s+=String.fromCharCode(...b.subarray(i,i+8192));
  const u=TO+'perenos.html#'+m+btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')+'~'+encodeURIComponent(location.hash);
  if(u.length>1500000){document.getElementById('t').textContent='Проектов слишком много для автоматического переноса. Новый адрес:';return}
- try{localStorage.setItem('moved-exedra','1')}catch{}
  location.replace(u)
 })();
 </script></body></html>
